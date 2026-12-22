@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Livreurs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+  <a href="/">Colis</a>
+  <h1 class="h3 my-3">Comptes livreurs</h1>
+  <form id="form" class="row g-2 mb-3">
+    <div class="col"><input class="form-control" name="nom" placeholder="Nom" required></div>
+    <div class="col"><input class="form-control" name="telephone" placeholder="Téléphone"></div>
+    <div class="col"><input class="form-control" name="login" placeholder="Identifiant" required></div>
+    <div class="col"><input class="form-control" type="password" name="mot_de_passe" placeholder="Mot de passe"></div>
+    <div class="col-auto">
+      <button class="btn btn-primary">Enregistrer</button>
+      <button class="btn btn-secondary" type="reset">Annuler</button>
+    </div>
+  </form>
+  <p id="erreur" class="text-danger"></p>
+  <table class="table table-striped">
+    <thead><tr><th>Id</th><th>Nom</th><th>Téléphone</th><th>Identifiant</th><th>Actif</th><th></th></tr></thead>
+    <tbody id="liste"></tbody>
+  </table>
+  <script>
+    const form = document.getElementById('form');
+    let idEnCours = null;
+
+    async function api(url, method = 'GET', corps) {
+      const r = await fetch(url, {
+        method, headers: { 'Content-Type': 'application/json' },
+        body: corps && JSON.stringify(corps)
+      });
+      const data = await r.json();
+      document.getElementById('erreur').textContent = r.ok ? '' : data.erreur;
+      return r.ok ? data : null;
+    }
+
+    async function charger() {
+      const livreurs = await api('/api/livreurs') || [];
+      document.getElementById('liste').replaceChildren(...livreurs.map(l => {
+        const tr = document.createElement('tr');
+        for (const v of [l.id, l.nom, l.telephone, l.login, l.actif ? 'Oui' : 'Non']) {
+          tr.insertCell().textContent = v ?? '';
+        }
+        tr.insertCell().append(
+          bouton('Modifier', 'btn-warning', () => {
+            idEnCours = l.id;
+            form.nom.value = l.nom;
+            form.telephone.value = l.telephone ?? '';
+            form.login.value = l.login;
+          }),
+          bouton(l.actif ? 'Désactiver' : 'Activer', 'btn-secondary', async () => {
+            await api(`/api/livreurs/${l.id}`, 'PUT', { actif: !l.actif });
+            charger();
+          }));
+        return tr;
+      }));
+    }
+
+    function bouton(texte, style, action) {
+      const b = document.createElement('button');
+      b.textContent = texte;
+      b.className = `btn btn-sm me-1 ${style}`;
+      b.onclick = action;
+      return b;
+    }
+
+    form.onreset = () => { idEnCours = null; };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const corps = Object.fromEntries(new FormData(form));
+      const ok = idEnCours
+        ? await api(`/api/livreurs/${idEnCours}`, 'PUT', corps)
+        : await api('/api/livreurs', 'POST', corps);
+      if (ok) { form.reset(); charger(); }
+    };
+    charger();
+  </script>
+</body>
+</html>

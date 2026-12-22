@@ -27,11 +27,11 @@ async function initRabbit() {
 }
 
 // Envoi d'un message au format du contrat (version 2)
-async function publier(action, data) {
+async function publier(action, data, entity = 'colis') {
   const messageId = randomUUID();
-  const routingKey = `colis.logistique.${action.toLowerCase()}`;
+  const routingKey = `${entity}.logistique.${action.toLowerCase()}`;
   const message = {
-    messageId, source: 'LOGISTIQUE', action, entity: 'colis',
+    messageId, source: 'LOGISTIQUE', action, entity,
     timestamp: new Date().toISOString(), version: 2, data
   };
   let statut = 'OK';

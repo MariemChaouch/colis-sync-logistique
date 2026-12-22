@@ -7,6 +7,8 @@ const { startConsumer } = require('./consumer');
 const app = express();
 app.use(express.json());
 app.use(express.static('public'));
+app.use('/api/livreurs', require('./livreurs'));
+app.use('/api/tournees', require('./tournees'));
 
 function erreur(res, e, code = 400) {
   console.error(e);
