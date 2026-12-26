@@ -45,9 +45,9 @@ async function appliquer(db, msg) {
 async function journaliser(msg, routingKey, statut) {
   try {
     await pool.query(
-      `INSERT INTO journal_message (message_id, sens, action, routing_key, statut)
-       VALUES ($1, 'RECU', $2, $3, $4)`,
-      [msg?.messageId ?? null, msg?.action ?? null, routingKey, statut]);
+      `INSERT INTO journal_message (message_id, sens, action, routing_key, statut, contenu)
+       VALUES ($1, 'RECU', $2, $3, $4, $5)`,
+      [msg?.messageId ?? null, msg?.action ?? null, routingKey, statut, msg ? JSON.stringify(msg) : null]);
   } catch (e) {
     console.error('Journal impossible :', e.message);
   }

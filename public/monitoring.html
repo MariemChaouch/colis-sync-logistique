@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Monitoring</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+  <h1 class="h3 my-3">Monitoring des messages</h1>
+  <select id="filtre" class="form-select w-auto mb-3">
+    <option value="">Tous</option><option>OK</option><option>ERREUR</option><option>DLQ</option>
+  </select>
+  <p id="info" class="text-primary"></p>
+  <table class="table table-sm">
+    <thead><tr><th>Date</th><th>Sens</th><th>Action</th><th>Routing key</th><th>Statut</th><th>JSON</th></tr></thead>
+    <tbody id="liste"></tbody>
+  </table>
+  <div id="zone" hidden>
+    <textarea id="json" class="form-control font-monospace" rows="10"></textarea>
+    <button id="rejouer" class="btn btn-warning mt-2">Rejouer</button>
+    <button id="fermer" class="btn btn-secondary mt-2">Fermer</button>
+  </div>
+  <script>
+    const el = id => document.getElementById(id);
+    let choisi = null;
+
+    async function charger() {
+      const r = await fetch('/api/messages?statut=' + el('filtre').value);
+      const messages = await r.json();
+      if (!r.ok) { el('info').textContent = messages.erreur; return; }
+      el('liste').replaceChildren(...messages.map(m => {
+        const tr = document.createElement('tr');
+        if (m.statut !== 'OK') tr.className = 'table-danger';
+        for (const v of [new Date(m.cree_le).toLocaleString('fr-FR'), m.sens, m.action, m.routing_key, m.statut]) {
+          tr.insertCell().textContent = v ?? '';
+        }
+        const b = document.createElement('button');
+        b.textContent = 'Voir';
+        b.className = 'btn btn-sm btn-info';
+        b.disabled = !m.contenu;
+        b.onclick = () => {
+          choisi = m;
+          el('json').value = JSON.stringify(JSON.parse(m.contenu), null, 2);
+          el('rejouer').hidden = !(m.sens === 'RECU' && m.statut === 'DLQ');
+          el('zone').hidden = false;
+          el('zone').scrollIntoView();
+        };
+        tr.insertCell().append(b);
+        return tr;
+      }));
+    }
+
+    el('rejouer').onclick = async () => {
+      const r = await fetch(`/api/messages/${choisi.id}/rejouer`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contenu: el('json').value })
+      });
+      const data = await r.json();
+      el('info').textContent = r.ok ? 'Message rejoué' : data.erreur;
+    };
+    el('fermer').onclick = () => { el('zone').hidden = true; };
+    el('filtre').onchange = charger;
+    charger();
+    setInterval(charger, 5000);
+  </script>
+  <script src="/nav.js"></script>
+</body>
+</html>

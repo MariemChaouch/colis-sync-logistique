@@ -6,7 +6,9 @@ const { startConsumer } = require('./consumer');
 
 const app = express();
 app.use(express.json());
+app.use('/api', require('./validation'));
 app.use(express.static('public'));
+app.use('/api/messages', require('./messages'));
 app.use('/api/livreurs', require('./livreurs'));
 app.use('/api/tournees', require('./tournees'));
 

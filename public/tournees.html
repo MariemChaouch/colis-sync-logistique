@@ -7,7 +7,6 @@
 </head>
 <body class="container py-4">
   <div class="d-print-none">
-    <a href="/">Colis</a> | <a href="/livreurs.html">Livreurs</a>
     <h1 class="h3 my-3">Tournées</h1>
     <form id="form" class="row g-2 mb-3">
       <div class="col"><input class="form-control" type="date" name="date_tournee" required></div>
@@ -106,8 +105,10 @@
         : await api('/api/tournees', 'POST', corps);
       if (ok) { form.reset(); charger(); }
     };
+    form.date_tournee.min = new Date().toLocaleDateString('en-CA');
     chargerLivreurs();
     charger();
   </script>
+  <script src="/nav.js"></script>
 </body>
 </html>

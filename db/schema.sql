@@ -58,5 +58,6 @@ CREATE TABLE journal_message (
   action VARCHAR(10),
   routing_key VARCHAR(60),
   statut VARCHAR(10),
+  contenu TEXT,
   cree_le TIMESTAMPTZ DEFAULT now()
 );

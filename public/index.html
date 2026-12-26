@@ -39,7 +39,7 @@
         body: corps && JSON.stringify(corps)
       });
       const data = r.status === 204 ? null : await r.json();
-      document.getElementById('erreur').textContent = r.ok ? '' : data.erreur;
+      if (method !== 'GET' || !r.ok) document.getElementById('erreur').textContent = r.ok ? '' : data.erreur;
       return r.ok ? data : null;
     }
 
@@ -104,5 +104,6 @@
     charger();
     setInterval(charger, 5000);   // rafraîchissement toutes les 5 secondes
   </script>
+  <script src="/nav.js"></script>
 </body>
 </html>

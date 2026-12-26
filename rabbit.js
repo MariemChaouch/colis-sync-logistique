@@ -48,8 +48,8 @@ async function publier(action, data, entity = 'colis') {
   }
   try {
     await pool.query(
-      `INSERT INTO journal_message (message_id, sens, action, routing_key, statut)
-       VALUES ($1, 'ENVOYE', $2, $3, $4)`, [messageId, action, routingKey, statut]);
+      `INSERT INTO journal_message (message_id, sens, action, routing_key, statut, contenu)
+       VALUES ($1, 'ENVOYE', $2, $3, $4, $5)`, [messageId, action, routingKey, statut, JSON.stringify(message)]);
   } catch (e) {
     console.error('Journal impossible :', e.message);
   }
